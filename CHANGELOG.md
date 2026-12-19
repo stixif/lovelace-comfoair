@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.19.0-beta.2] - 2026-12-19
+### Changed
+- Expanded the ComfoConnect profile with German entity names and the user's confirmed sensor,
+  control, history, alarm, and summer-advice mappings. Applying the profile also fills the
+  supplied card presentation defaults without replacing existing assignments.
+
 ## [0.19.0-beta.1] - 2026-12-19
 ### Added
 - Added a Zehnder ComfoConnect setup profile with automatic mapping for its temperatures,

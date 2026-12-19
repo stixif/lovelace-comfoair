@@ -19,7 +19,7 @@ Entity IDs are examples of roles. Select the actual entities from your installat
 | `show_intelligence` | Boolean | Enabled when unset. Set `false` to hide all insight panels. |
 | `show_legend` | Boolean | Hidden when unset. Shows the temperature color legend. |
 
-The editor offers MQTT, ESPHome, and Zehnder ComfoConnect profiles, a device selector, previews, and diagnostics. These are editor actions rather than persistent YAML options. For ComfoConnect, select its `fan.*` entity as the primary entity and choose the matching device in the profile. Optional diagnostic entities must be enabled in the integration first.
+The editor offers MQTT, ESPHome, and Zehnder ComfoConnect profiles, a device selector, previews, and diagnostics. These are editor actions rather than persistent YAML options. For ComfoConnect, select its `fan.*` entity as the primary entity and choose the matching device in the profile. The profile recognizes English and German entity-name suffixes and fills its standard card defaults only where the current configuration has no value. Optional diagnostic entities must be enabled in the integration first.
 
 Profile application fills empty assignments. Explicit repairs can replace an entity ID absent from HA. They preserve live assignments and unavailable-but-registered entities. A primary entity change clears previous sensor assignments before automatic detection.
 
