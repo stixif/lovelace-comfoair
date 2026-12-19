@@ -1,6 +1,6 @@
 import { ComfoairCardConfig, DetectHass } from './types';
 
-export type IntegrationProfile = 'mqtt' | 'esphome';
+export type IntegrationProfile = 'mqtt' | 'esphome' | 'comfoconnect';
 type Mapping = { field: keyof ComfoairCardConfig; domain: string; suffix: string | string[] };
 
 const MQTT: Mapping[] = [
@@ -41,6 +41,34 @@ const ESPHOME: Mapping[] = [
   { field: 'return_air_level', domain: 'sensor', suffix: 'exhaust_fan_duty' },
 ];
 
+// Entity names exposed by michaelarnauts/home-assistant-comfoconnect. The
+// integration creates a fan entity and sensors under the same HA device.
+const COMFOCONNECT: Mapping[] = [
+  { field: 'tempSensor1', domain: 'sensor', suffix: 'outside_temperature' },
+  { field: 'tempSensor2', domain: 'sensor', suffix: 'exhaust_temperature' },
+  { field: 'tempSensor3', domain: 'sensor', suffix: 'inside_temperature' },
+  { field: 'tempSensor4', domain: 'sensor', suffix: 'supply_temperature' },
+  { field: 'humidity_extract', domain: 'sensor', suffix: 'inside_humidity' },
+  { field: 'humidity_supply', domain: 'sensor', suffix: 'supply_humidity' },
+  { field: 'fan_speed_supply', domain: 'sensor', suffix: 'supply_fan_speed' },
+  { field: 'fan_speed_exhaust', domain: 'sensor', suffix: 'exhaust_fan_speed' },
+  { field: 'supply_air_level', domain: 'sensor', suffix: 'supply_fan_duty' },
+  { field: 'return_air_level', domain: 'sensor', suffix: 'exhaust_fan_duty' },
+  { field: 'airflow_supply', domain: 'sensor', suffix: 'supply_airflow' },
+  { field: 'airflow_extract', domain: 'sensor', suffix: 'exhaust_airflow' },
+  { field: 'bypass_valve', domain: 'sensor', suffix: 'bypass_state' },
+  { field: 'filter_days_remaining', domain: 'sensor', suffix: 'days_to_replace_filter' },
+  { field: 'power', domain: 'sensor', suffix: 'ventilation_current_power_usage' },
+  { field: 'energy', domain: 'sensor', suffix: 'ventilation_total_energy_usage' },
+  { field: 'preheater_power', domain: 'sensor', suffix: 'preheater_current_power_usage' },
+  { field: 'summer_mode', domain: 'binary_sensor', suffix: 'cooling_season_active' },
+  { field: 'operating_mode_control', domain: 'select', suffix: 'ventilation_mode' },
+  { field: 'airflow_control', domain: 'select', suffix: 'balance_mode' },
+  { field: 'summer_bypass_control', domain: 'select', suffix: 'bypass_mode' },
+  { field: 'bypass_mode_control', domain: 'select', suffix: 'bypass_mode' },
+  { field: 'boost_mode_control', domain: 'select', suffix: 'boost_mode' },
+];
+
 export interface ProfileDetection {
   mapped: Partial<ComfoairCardConfig>;
   missing: (keyof ComfoairCardConfig)[];
@@ -50,7 +78,7 @@ export interface ProfileDetection {
 /** Exact role suffixes and a user-selected HA device prevent cross-device guesses. */
 export function detectProfile(hass: DetectHass, profile: IntegrationProfile, deviceId: string): ProfileDetection {
   const result: ProfileDetection = { mapped: {}, missing: [], ambiguous: [] };
-  for (const rule of profile === 'mqtt' ? MQTT : ESPHOME) {
+  for (const rule of profile === 'mqtt' ? MQTT : profile === 'esphome' ? ESPHOME : COMFOCONNECT) {
     const ids = Object.keys(hass.states).filter(id =>
       !!deviceId && hass.entities?.[id]?.device_id === deviceId &&
       id.startsWith(rule.domain + '.') && (Array.isArray(rule.suffix)?rule.suffix:[rule.suffix]).some(suffix=>id.endsWith('_'+suffix)||id===rule.domain+'.'+suffix),
@@ -61,6 +89,13 @@ export function detectProfile(hass: DetectHass, profile: IntegrationProfile, dev
   if (profile === 'esphome') {
     if (result.mapped.bypass_valve) result.mapped.bypass_mode='positive';
     if (result.mapped.filterstatus) result.mapped.filter_mode='nonpositive';
+  }
+  if (profile === 'comfoconnect') {
+    if (result.mapped.bypass_valve) result.mapped.bypass_mode='positive';
+    if (result.mapped.filter_days_remaining) {
+      result.mapped.filterstatus=result.mapped.filter_days_remaining;
+      result.mapped.filter_mode='nonpositive';
+    }
   }
   return result;
 }

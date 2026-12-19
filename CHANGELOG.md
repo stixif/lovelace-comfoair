@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0-beta.1] - 2026-12-19
+### Added
+- Added a Zehnder ComfoConnect setup profile with automatic mapping for its temperatures,
+  humidity, fan telemetry, airflow, filter, energy, power, and native mode selectors.
+- Documented ComfoConnect setup and added configurable boost and bypass selector controls.
+- Generalized the card description to cover supported Home Assistant ventilation entities.
+
 ## [0.16.3] - 2026-06-01
 ### Geändert
 - CI/Release-Workflows auf aktuelle Action-Majors gehoben (Node-20-Deprecation behoben):
